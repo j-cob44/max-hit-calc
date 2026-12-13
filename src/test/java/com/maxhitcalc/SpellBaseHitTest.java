@@ -323,6 +323,35 @@ class SpellBaseHitTest extends CalculatorTest
         assertEquals(base, vsType.calculate(), DELTA);
     }
 
+    @DataSource.Wiki("https://oldschool.runescape.wiki/w/Demonbane_weapons")
+    @ParameterizedTest(name = "{0}: {1} marked, {2} marked with Purging staff")
+    @CsvSource({
+        "Dreadnoth the Jellied, 24, 25",
+        "Jelly (Dreadnoth),     24, 25",
+        "Duke Sucellus,         26, 30",
+        "Ocellus,               27, 31",
+        "Xarth,                 27, 31",
+        "Tormented Demon,       28, 34",
+        "Ice Demon,             28, 35",
+        "Yama,                  29, 36",
+        "Void Flare,            33, 45"
+    })
+    void vulnerabilityScalesOnlyTheRoundedMarkBonus(String npc, int marked, int purging)
+    {
+        maxedCombatStats();
+        weaponAttackStyles(18, 0, "Casting");
+        varbit(VarbitID.AUTOCAST_SPELL, CombatSpell.SUPERIOR_DEMONBANE.getAutocastVarbitValue());
+        selectedNPC(npc);
+        equipment().weapon("Purging staff").wear();
+        assertEquals(23, maxAgainstType().calculate(), DELTA);
+
+        // Superior Demonbane's base of 23 gives 11 or 5 bonus damage before vulnerability.
+        plugin.markOfDarknessActive = true;
+        assertEquals(purging, maxAgainstType().calculate(), DELTA);
+        equipment().weapon("Staff").wear();
+        assertEquals(marked, maxAgainstType().calculate(), DELTA);
+    }
+
     @DataSource.Wiki("https://oldschool.runescape.wiki/w/Dark_Demonbane")
     @Test
     void darkDemonbaneOnTormentedDemonTask()

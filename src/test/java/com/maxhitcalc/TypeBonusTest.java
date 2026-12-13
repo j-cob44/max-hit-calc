@@ -31,6 +31,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.Arrays;
@@ -48,6 +49,26 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class TypeBonusTest extends CalculatorTest
 {
+    @DataSource.Wiki("https://oldschool.runescape.wiki/w/Demonbane_weapons")
+    @ParameterizedTest
+    @CsvSource({
+        "Duke Sucellus, AGGRESSIVE, Silverlight,   1.42",
+        "Duke Sucellus, AGGRESSIVE, Arclight,      1.49",
+        "Yama,          AGGRESSIVE, Emberlight,    1.84",
+        "Ice Demon,     AGGRESSIVE, Burning claws, 1.05",
+        "Duke Sucellus, RANGING,    Scorching bow, 1.21",
+        "Ice Demon,     RANGING,    Scorching bow, 1.34",
+        "Jelly,         AGGRESSIVE, Arclight,      1.70",
+        "Yama,          AGGRESSIVE, Granite hammer,1.30"
+    })
+    void demonbaneWeaponBonusByTarget(String npc, AttackStyle style, String weapon, double expected)
+    {
+        selectedNPC(npc);
+        assertEquals(
+            Collections.singletonList(expected),
+            maxAgainstType().getTypeBonus(style, equipment().weapon(weapon).build()));
+    }
+
     static Stream<Arguments> meleeWeaponBonuses()
     {
         return Stream.of(

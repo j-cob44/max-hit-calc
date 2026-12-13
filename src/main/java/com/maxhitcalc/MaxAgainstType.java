@@ -49,6 +49,19 @@ public class MaxAgainstType extends MaxHit
         super(plugin, config, itemManager, client);
     }
 
+    private int demonbaneVulnerability()
+    {
+        NPCTypeWeakness npc = NPCTypeWeakness.findWeaknessByName(plugin.selectedNPCName);
+        return npc == null ? 100 : npc.getDemonbaneVulnerability();
+    }
+
+    private double demonbaneMultiplier(int bonusPercent)
+    {
+        // Weapons truncate the scaled percentage before applying it to the hit.
+        int scaledPercent = bonusPercent * demonbaneVulnerability() / 100;
+        return (100 + scaledPercent) / 100.0;
+    }
+
     protected List<Double> getTypeBonus(AttackStyle attackStyle, Item[] playerEquipment)
     {
         List<Double> typeBonusToApply = new ArrayList<>();
@@ -100,13 +113,9 @@ public class MaxAgainstType extends MaxHit
             }
 
             // Demonbane, added 4 January 2001
-            if(weaponItemName.contains("silverlight"))
+            if(weaponItemName.contains("silverlight") || weaponItemName.contains("darklight"))
             {
-                typeBonusToApply.add(1.6) ;
-            }
-            else if(weaponItemName.contains("darklight"))
-            {
-                typeBonusToApply.add(1.6); // same bonus as silverlight
+                typeBonusToApply.add(demonbaneMultiplier(60));
             }
 
             // Shades, added 22 March 2006
@@ -116,13 +125,9 @@ public class MaxAgainstType extends MaxHit
             }
 
             // Demonbane, added 9 June 2016
-            if(weaponItemName.contains("arclight"))
+            if(weaponItemName.contains("arclight") || weaponItemName.contains("emberlight"))
             {
-                typeBonusToApply.add(1.7); // different from silverlight and darklight
-            }
-            else if(weaponItemName.contains("emberlight"))
-            {
-                typeBonusToApply.add(1.7); //same as Arclight, but does not degrade
+                typeBonusToApply.add(demonbaneMultiplier(70));
             }
 
             // Leaf-bladed Battleaxe vs Turoths and Kurasks, 15 September 2016
@@ -207,9 +212,9 @@ public class MaxAgainstType extends MaxHit
             }
 
             // Demonbane, added 10 July 2024
-            if(weaponItemName.contains("burning claws"))
+            if(weaponItemName.contains("burning claws") || weaponItemName.contains("bone claws"))
             {
-                typeBonusToApply.add(1.05) ;
+                typeBonusToApply.add(demonbaneMultiplier(5));
             }
 
             // Vampire weapon, updated with 2026 blood moon rises update
@@ -284,7 +289,7 @@ public class MaxAgainstType extends MaxHit
             // Demonbane, added 10 July 2024
             if(weaponItemName.contains("scorching bow"))
             {
-                typeBonusToApply.add(1.3);
+                typeBonusToApply.add(demonbaneMultiplier(30));
             }
 
             // Vampyre, updated with 2026 blood moon rises update
@@ -687,25 +692,11 @@ public class MaxAgainstType extends MaxHit
             maxHitVsType = maxHitVsType + 10;
         }
 
-        if(spell != null)
+        if (spell != null && plugin.markOfDarknessActive && spell.getName().toLowerCase().contains("demonbane"))
         {
-            if(plugin.markOfDarknessActive)
-            {
-                if(spell.getName().toLowerCase().contains("demonbane"))
-                {
-                    // Note: The Purging staff doubles the Mark of Darkness bonus, not the spell's base damage
-                    if(weaponName.contains("purging staff"))
-                    {
-                        double bonusDmg = Math.floor(maxHitVsType) * 0.5;
-                        maxHitVsType = Math.floor(maxHitVsType) + Math.floor(bonusDmg);
-                    }
-                    else
-                    {
-                        double bonusDmg = Math.floor(maxHitVsType) * 0.25;
-                        maxHitVsType = Math.floor(maxHitVsType) + Math.floor(bonusDmg);
-                    }
-                }
-            }
+            // Purging doubles the Mark bonus. Spells truncate bonus damage before scaling it.
+            int markBonus = (int) maxHitVsType / (weaponName.contains("purging staff") ? 2 : 4);
+            maxHitVsType += markBonus * demonbaneVulnerability() / 100;
         }
 
         // Final step: Calculate and add spell type weakness Bonus
