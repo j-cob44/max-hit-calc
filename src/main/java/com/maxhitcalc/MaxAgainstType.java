@@ -354,7 +354,7 @@ public class MaxAgainstType extends MaxHit
         return typeBonusToApply; // List of Modifiers
     }
 
-    // Needed for type calculations with Slayer Staff (e) and Purging Staff vs Demons
+    // Needed for type calculations with Slayer Staff (e)
     protected double getSpellBaseHit(Item[] playerEquipment, AttackStyle weaponAttackStyle)
     {
         double basehit = 0;
@@ -509,15 +509,6 @@ public class MaxAgainstType extends MaxHit
                         // Error, didn't find usable spell
                         if (basehit == 0)
                             return -1; // error
-                    }
-                }
-
-                // Purging Staff Boost to Demonbane spells
-                if(weaponItemName.contains("purging staff"))
-                {
-                    if((selectedSpell == CombatSpell.INFERIOR_DEMONBANE) || (selectedSpell == CombatSpell.SUPERIOR_DEMONBANE) || (selectedSpell == CombatSpell.DARK_DEMONBANE))
-                    {
-                        basehit = (selectedSpell.getBaseDamage() * 2); // Demonbane spells are doubled
                     }
                 }
 
@@ -696,13 +687,13 @@ public class MaxAgainstType extends MaxHit
             maxHitVsType = maxHitVsType + 10;
         }
 
-        // Mark of darkness bonuses
         if(spell != null)
         {
             if(plugin.markOfDarknessActive)
             {
                 if(spell.getName().toLowerCase().contains("demonbane"))
                 {
+                    // Note: The Purging staff doubles the Mark of Darkness bonus, not the spell's base damage
                     if(weaponName.contains("purging staff"))
                     {
                         double bonusDmg = Math.floor(maxHitVsType) * 0.5;
