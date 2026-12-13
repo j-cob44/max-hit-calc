@@ -35,7 +35,9 @@ import javax.swing.*;
 
 /**
  *
- * Contains all known type bonuses and flat armours against different NPCs.
+ * Contains elemental weaknesses, flat armour and Demonbane vulnerability.
+ * Demonbane values follow demonbaneVulnerability() in the Wiki DPS calculator:
+ * https://github.com/weirdgloop/osrs-dps-calc/blob/main/src/lib/BaseCalc.ts
  * Updated based on https://oldschool.runescape.wiki/w/Elemental_weakness and https://oldschool.runescape.wiki/w/Flat_armour
  * Last updated on 10/22/26
  *
@@ -146,6 +148,8 @@ public enum NPCTypeWeakness
     Doomion("Doomion", SpellType.Water, 25),
     Drake("Drake", SpellType.Water, 50, 2),
     DreadbornAraxyte("Dreadborn Araxyte", SpellType.Fire, 50),
+    DreadnothTheJellied("Dreadnoth the Jellied", SpellType.Fire, 85, false, 0, 25),
+    DukeSucellus("Duke Sucellus", SpellType.NoType, 0, false, 0, 70),
     Dusk("Dusk", SpellType.Earth, 40, -1),
     DustDevil("Dust Devil", SpellType.Air, 35),
     EarthWarriorChampion("Earth Warrior Champion", SpellType.Earth, 50),
@@ -227,7 +231,7 @@ public enum NPCTypeWeakness
     Hueycoatl("Hueycoatl", SpellType.Earth, 60, true), // all entities of it
     HugeSpider("Huge Spider", SpellType.Fire, 40),
     Hydra("Hydra", SpellType.Earth, 40),
-    IceDemon("Ice Demon", SpellType.Fire, 150),
+    IceDemon("Ice Demon", SpellType.Fire, 150, false, 0, 115),
     IceElemental("Ice elemental", SpellType.Fire, 100),
     Icefiend("Icefiend", SpellType.Fire, 100),
     IceGiant("Ice Giant", SpellType.Fire, 100),
@@ -251,6 +255,7 @@ public enum NPCTypeWeakness
     Jal("Jal-", SpellType.Water, 40, true), // multiple tzhaar jal-
     JalTokJad("JalTok-Jad", SpellType.Water, 40),
     Jelly("Jelly", SpellType.Earth, 35),
+    DreadnothJelly("Jelly (Dreadnoth)", SpellType.Fire, 60, false, 0, 25),
     Jogre("Jogre", SpellType.Earth, 25), // normal and champion
     Jormungand("Jormungand", SpellType.Earth, 40, true), // The Jormungand
     JudgeOfYama("Judge of Yama", SpellType.Water, 15),
@@ -316,6 +321,7 @@ public enum NPCTypeWeakness
     NuclearSmokeDevil("Nuclear Smoke Devil", SpellType.Air, 20),
     Nylocas("Nylocas", SpellType.Fire, 15, true), // Athanatos, Hagios, Ischyros, Matomenos, Prikipas, Toxobolos, and Vasilias
     Obor("Obor", SpellType.Earth, 20),
+    Ocellus("Ocellus", SpellType.NoType, 0, false, 0, 80),
     Ocelot("Ocelot", SpellType.Fire, 10),
     OchreBlamishSnail("Ochre Blamish Snail", SpellType.Earth, 25),
     Ogre("Ogre", SpellType.Earth, 20, true), // normal, chieftain, shaman, ogress and reanimated
@@ -465,6 +471,7 @@ public enum NPCTypeWeakness
     Vespula("Vespula", SpellType.Fire, 50),
     VitreousChilledJelly("Vitreous Chilled Jelly", SpellType.Earth, 30),
     VitreousJelly("Vitreous Jelly", SpellType.Earth, 30),
+    VoidFlare("Void Flare", SpellType.NoType, 0, false, 0, 200),
     Vorkath("Vorkath", SpellType.Fire, 40),
     Vulture("Vulture", SpellType.Air, 20),
     Wallasalki("Wallasalki", SpellType.Earth, 30),
@@ -480,8 +487,8 @@ public enum NPCTypeWeakness
     Wyrm("Wyrm", SpellType.Earth, 50, 1),
     Wyrmling("Wyrmling", SpellType.Earth, 50),
     Xarpus("Xarpus", SpellType.Air, 50),
-    Xarth("Xarth", SpellType.Water, 85),
-    Yama("Yama", SpellType.Water, 50),
+    Xarth("Xarth", SpellType.Water, 85, false, 0, 80),
+    Yama("Yama", SpellType.Water, 50, false, 0, 120),
     YtHurKot("Yt-HurKot", SpellType.Water, 40),
     YtMejKot("Yt-MejKot", SpellType.Water, 40),
     ZaklnGritch("Zakl'n Gritch", SpellType.Water, 40),
@@ -502,6 +509,8 @@ public enum NPCTypeWeakness
     private final boolean allowPartialSearch;
     @Getter
     private final int flatArmour;
+    @Getter
+    private final int demonbaneVulnerability;
 
     /**
      * Gets an NPC's Weakness by searching their name
@@ -555,10 +564,16 @@ public enum NPCTypeWeakness
 
     NPCTypeWeakness(String NPCName, SpellType elementalWeakness, int weaknessPercent, boolean allowPartialSearch, int flatArmour)
     {
+        this(NPCName, elementalWeakness, weaknessPercent, allowPartialSearch, flatArmour, 100);
+    }
+
+    NPCTypeWeakness(String NPCName, SpellType elementalWeakness, int weaknessPercent, boolean allowPartialSearch, int flatArmour, int demonbaneVulnerability)
+    {
         this.NPCName = NPCName;
         this.elementalWeakness = elementalWeakness;
         this.weaknessPercent = weaknessPercent;
         this.allowPartialSearch = allowPartialSearch;
         this.flatArmour = flatArmour;
+        this.demonbaneVulnerability = demonbaneVulnerability;
     }
 }

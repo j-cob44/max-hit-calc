@@ -124,8 +124,8 @@ class NPCTypeWeaknessTest
     }
 
     @Test
-    @DisplayName("Every entry carries a weakness or flat armour")
-    void everyEntryCarriesAWeaknessOrFlatArmour()
+    @DisplayName("Every entry changes an elemental weakness, flat armour or Demonbane vulnerability")
+    void everyEntryHasANonDefaultModifier()
     {
         for (NPCTypeWeakness npc : NPCTypeWeakness.values())
         {
@@ -134,13 +134,14 @@ class NPCTypeWeaknessTest
                 assertEquals(SpellType.NoType, npc.getElementalWeakness());
                 assertEquals(0, npc.getWeaknessPercent());
                 assertEquals(0, npc.getFlatArmour());
+                assertEquals(100, npc.getDemonbaneVulnerability());
                 continue;
             }
 
             boolean hasWeakness = npc.getElementalWeakness() != SpellType.NoType && npc.getWeaknessPercent() > 0;
 
-            assertTrue(hasWeakness || npc.getFlatArmour() != 0,
-                    npc.name() + " carries neither an elemental weakness nor flat armour");
+            assertTrue(hasWeakness || npc.getFlatArmour() != 0 || npc.getDemonbaneVulnerability() != 100,
+                    npc.name() + " has no modifiers");
         }
     }
 

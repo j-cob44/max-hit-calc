@@ -33,6 +33,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.stream.Stream;
@@ -278,8 +279,8 @@ class SpellBaseHitTest extends CalculatorTest
 
     @DataSource.Wiki("https://oldschool.runescape.wiki/w/Purging_staff")
     @Test
-    @DisplayName("Purging staff doubles a demonbane spell against a weak type")
-    void purgingStaffDoublesDemonbaneSpells()
+    @DisplayName("Purging staff leaves the base damage of Demonbane spells unchanged")
+    void purgingStaffPreservesDemonbaneBaseDamage()
     {
         // MaxAgainstType reads the Magic level from the client rather than taking it as an argument
         maxedCombatStats();
@@ -289,7 +290,84 @@ class SpellBaseHitTest extends CalculatorTest
             equipment().weapon("Purging staff").build(),
             AttackStyle.CASTING);
 
-        assertEquals(CombatSpell.INFERIOR_DEMONBANE.getBaseDamage() * 2, actual, DELTA);
+        assertEquals(CombatSpell.INFERIOR_DEMONBANE.getBaseDamage(), actual, DELTA);
+    }
+
+    @DataSource.Wiki({
+        "https://oldschool.runescape.wiki/w/Mark_of_Darkness",
+        "https://oldschool.runescape.wiki/w/Purging_staff"
+    })
+    @ParameterizedTest(name = "{0} with {1}: {2} unmarked, {3} marked")
+    @CsvSource({
+        "INFERIOR_DEMONBANE, Staff,         16, 20",
+        "INFERIOR_DEMONBANE, Purging staff, 16, 24",
+        "SUPERIOR_DEMONBANE, Staff,         23, 28",
+        "SUPERIOR_DEMONBANE, Purging staff, 23, 34",
+        "DARK_DEMONBANE,     Staff,         30, 37",
+        "DARK_DEMONBANE,     Purging staff, 30, 45",
+        "FIRE_BOLT,          Purging staff, 12, 12"
+    })
+    void markOfDarknessDamage(CombatSpell spell, String staff, int base, int marked)
+    {
+        maxedCombatStats();
+        weaponAttackStyles(18, 0, "Casting");
+        varbit(VarbitID.AUTOCAST_SPELL, spell.getAutocastVarbitValue());
+        equipment().weapon(staff).wear(); // No gear damage stats, isolate the Mark bonus
+
+        MaxAgainstType vsType = maxAgainstType();
+        assertEquals(base, vsType.calculate(), DELTA);
+        plugin.markOfDarknessActive = true;
+        assertEquals(marked, vsType.calculate(), DELTA);
+        assertEquals(base, maxHit().calculate(false), DELTA);
+        plugin.markOfDarknessActive = false;
+        assertEquals(base, vsType.calculate(), DELTA);
+    }
+
+    @DataSource.Wiki("https://oldschool.runescape.wiki/w/Demonbane_weapons")
+    @ParameterizedTest(name = "{0}: {1} marked, {2} marked with Purging staff")
+    @CsvSource({
+        "Dreadnoth the Jellied, 24, 25",
+        "Jelly (Dreadnoth),     24, 25",
+        "Duke Sucellus,         26, 30",
+        "Ocellus,               27, 31",
+        "Xarth,                 27, 31",
+        "Tormented Demon,       28, 34",
+        "Ice Demon,             28, 35",
+        "Yama,                  29, 36",
+        "Void Flare,            33, 45"
+    })
+    void vulnerabilityScalesOnlyTheRoundedMarkBonus(String npc, int marked, int purging)
+    {
+        maxedCombatStats();
+        weaponAttackStyles(18, 0, "Casting");
+        varbit(VarbitID.AUTOCAST_SPELL, CombatSpell.SUPERIOR_DEMONBANE.getAutocastVarbitValue());
+        selectedNPC(npc);
+        equipment().weapon("Purging staff").wear();
+        assertEquals(23, maxAgainstType().calculate(), DELTA);
+
+        // Superior Demonbane's base of 23 gives 11 or 5 bonus damage before vulnerability.
+        plugin.markOfDarknessActive = true;
+        assertEquals(purging, maxAgainstType().calculate(), DELTA);
+        equipment().weapon("Staff").wear();
+        assertEquals(marked, maxAgainstType().calculate(), DELTA);
+    }
+
+    @DataSource.Wiki("https://oldschool.runescape.wiki/w/Dark_Demonbane")
+    @Test
+    void darkDemonbaneOnTormentedDemonTask()
+    {
+        maxedCombatStats();
+        weaponAttackStyles(18, 0, "Casting");
+        varbit(VarbitID.AUTOCAST_SPELL, CombatSpell.DARK_DEMONBANE.getAutocastVarbitValue());
+        varbit(VarbitID.PRAYER_AUGURY, 1);
+        selectedNPC("Tormented Demon");
+        itemStats("Other gear", 0, 0, 14); // Total equipment magic damage, excluding Augury
+        equipment().weapon("Purging staff").head("Slayer helmet (i)").body("Other gear").wear();
+
+        assertEquals(35, Math.floor(maxHit().calculate(false)), DELTA);
+        assertEquals(40, maxAgainstType().calculate(), DELTA);
+        plugin.markOfDarknessActive = true;
+        assertEquals(60, maxAgainstType().calculate(), DELTA);
     }
 
     @DataSource.Wiki("https://oldschool.runescape.wiki/w/Purging_staff")

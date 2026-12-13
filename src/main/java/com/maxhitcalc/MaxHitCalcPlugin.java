@@ -36,6 +36,7 @@ import net.runelite.api.*;
 import net.runelite.api.events.*;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.InventoryID;
+import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.callback.ClientThread;
@@ -395,7 +396,9 @@ public class MaxHitCalcPlugin extends Plugin
                         }
 
                         // Get necessary vars: name and size
-                        selectedNPCName = rawNPC.getComposition().getName();
+                        // Dreadnoth's minion and ordinary Jellies share a display name.
+                        selectedNPCName = rawNPC.getId() == NpcID.TFA_JELLY_MINION
+                            ? NPCTypeWeakness.DreadnothJelly.getNPCName() : rawNPC.getComposition().getName();
                         NPCSize = Math.max(1, rawNPC.getComposition().getSize()); // enforce to 1, incase of error
 
                         panel.setNPCviaPlugin();
